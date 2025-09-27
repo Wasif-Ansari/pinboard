@@ -1,0 +1,4 @@
+# Uploaded files directory
+# Files uploaded through the pinboard app will be stored here
+*
+!.gitkeep

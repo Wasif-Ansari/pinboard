@@ -1,0 +1,63 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+  boards    Board[]
+}
+
+model Board {
+  id         String   @id @default(cuid())
+  title      String
+  ownerId    String
+  owner      User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  parentCard String?  // if this board is a sub-board of a card
+  cards      Card[]
+  subBoards  Card[]   @relation("SubBoard")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Card {
+  id           String       @id @default(cuid())
+  boardId      String
+  board        Board        @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  title        String
+  body         String?
+  x            Float
+  y            Float
+  w            Float        @default(200)
+  h            Float        @default(150)
+  z            Int          @default(0)
+  childBoard   Board?       @relation("SubBoard", fields: [childBoardId], references: [id], onDelete: SetNull)
+  childBoardId String?      @unique
+  attachments  Attachment[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
+
+model Attachment {
+  id        String   @id @default(cuid())
+  cardId    String
+  card      Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  filename  String
+  url       String   // S3 or Supabase URL or local path
+  mime      String
+  size      Int
+  createdAt DateTime @default(now())
+}
